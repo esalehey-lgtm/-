@@ -156,13 +156,13 @@ button.extend{background:#fff3d6;color:#8a5c00}
     <div class="player">
       <div class="panel">
         <h3 id="qTitle"></h3>
+        <div class="passagebox" id="passageBox">
+          <h3>🖼️ الشكل / النص المرافق — انظر إليه قبل الإجابة</h3>
+          <img class="qimg" id="passageImg" alt="الخريطة أو النص المرافق">
+        </div>
         <img class="qimg" id="qImg" alt="صورة السؤال من ورقة الامتحان">
         <div class="interact hidden" id="interact"></div>
         <div class="feedback" id="feedback"></div>
-        <div class="passagebox" id="passageBox">
-          <h3>🗺️ الخريطة/النص المرافق</h3>
-          <img class="qimg" id="passageImg" alt="الخريطة أو النص المرافق">
-        </div>
         <div class="phase" id="phase">جاهز؟</div>
         <div class="countwrap" id="countWrap">
           <div class="countnum" id="countNum">١٠</div>
@@ -292,8 +292,8 @@ function startSlide(){
   $("feedback").className="feedback"; $("feedback").textContent="";
   $("answer").className="answer"; $("answer").textContent="";
   $("model").className="model"; $("model").innerHTML="";
-  $("passageBox").classList.remove("show");
-  $("passageBtn").classList.toggle("hidden", !s.passage_image);
+  $("passageBox").classList.toggle("show", !!s.passage_image);
+  $("passageBtn").classList.add("hidden");
   if(s.passage_image) $("passageImg").src = asset(e, s.passage_image);
   const replayKey = s.type==="section" ? s.audio_original : s.replay;
   $("replayAudioBtn").classList.toggle("hidden", !replayKey);
