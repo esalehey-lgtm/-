@@ -83,6 +83,18 @@ footer{text-align:center;padding:20px;color:#475569;line-height:1.9}
 .pauseov{position:fixed;inset:0;background:#1e3a8ae6;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:50;text-align:center;padding:20px}
 .explainbox{width:100%;padding:12px;border:2px solid #c7d2fe;border-radius:12px;font-family:inherit;font-size:16px;background:#f8fafc}
 .explainbox:focus{outline:3px solid #93c5fd}
+
+/* Teacher-section password gate (light protection only) */
+.lockwrap{max-width:520px;margin:34px auto}
+.lockcard{background:#fff;border-radius:22px;padding:34px 28px;box-shadow:0 10px 30px #1e3a8a26;text-align:center;line-height:1.9;border-top:8px solid #7c3aed}
+.lockcard .lockem{font-size:58px;line-height:1.2}
+.lockcard h2{color:#1e3a8a;margin:6px 0}
+.lockcard label{display:block;font-weight:bold;color:#1e3a8a;text-align:right;margin-top:16px}
+.lockrow{display:flex;gap:8px}
+.lockrow input{flex:1;padding:13px;border:2px solid #c7d2fe;border-radius:12px;font-family:inherit;font-size:18px;background:#f8fafc;direction:ltr;text-align:left;min-width:0}
+.lockrow input:focus{outline:3px solid #93c5fd;border-color:#1d4ed8}
+.lockerr{display:none;background:#fee2e2;border:2px solid #fca5a5;color:#991b1b;border-radius:12px;padding:10px;margin-top:14px;font-weight:bold}
+.lockerr.on{display:block}
 </style></head><body>
 <header><h1>🌍 منصة TIMSS Al Khuwair</h1>
 <p>تدريب المعلمين والطلاب على الاختبارات الدولية TIMSS في العلوم والرياضيات — الصف الثامن</p>
@@ -99,18 +111,43 @@ function home(){app.innerHTML=`<div class="card"><h2>أهلًا بك في منص
 <p>ثلاث أيقونات رئيسية: تدريب المعلمين (دليل مدرب وافٍ + أنشطة متدرب تفاعلية)، تدريب الطلاب في العلوم والرياضيات على نمط TIMSS، واختبارات TIMSS تفاعلية بمحاكاة شاشة وأدوات وتوقيت الاختبار الفعلي.</p>
 <button class="btn alt" onclick="speak('أهلا بكم في منصة تيمز الخوير لتدريب المعلمين والطلاب على الاختبارات الدولية في العلوم والرياضيات للصف الثامن')">🔊 استمع للترحيب</button></div>
 <div class="icons">
-<button class="icon" style="background:linear-gradient(150deg,#7c3aed,#2563eb)" onclick="teachers()"><div class="em">👩‍🏫</div><h2>تدريب المعلمين</h2><p>دليل المدرب + جزء المتدرب التفاعلي<br>9 جلسات (ثلاثة أيام) في يومين</p></button>
+<button class="icon" style="background:linear-gradient(150deg,#7c3aed,#2563eb)" onclick="teachers()"><div class="em">👩‍🏫</div><h2>تدريب المعلمين</h2><p>دليل المدرب + جزء المتدرب التفاعلي<br>9 جلسات (ثلاثة أيام) في يومين<br>🔒 للمدربين — بكلمة مرور</p></button>
 <button class="icon" style="background:linear-gradient(150deg,#059669,#0891b2)" onclick="students()"><div class="em">🎒</div><h2>تدريب الطلاب</h2><p>علوم ورياضيات على نمط TIMSS<br>معرفة · تطبيق · استدلال</p></button>
 <button class="icon" style="background:linear-gradient(150deg,#d97706,#dc2626)" onclick="exams()"><div class="em">📝</div><h2>اختبارات TIMSS تفاعلية</h2><p>محاكاة الاختبار الفعلي: مؤقّت وأدوات وتنقّل<br>علوم · رياضيات · اختبار كامل</p></button></div>
 <div class="card"><h3>ℹ️ عن هيكل الاختبار الفعلي</h3><p>اختبار TIMSS للصف الثامن إلكتروني، جزآن بزمن 45 دقيقة للجزء، وبين الجزأين استراحة، ثم استبانة الطالب. في هذه المنصة كل اختبار مادة = 28 سؤالًا في 45 دقيقة، والاختبار الكامل = علوم 45 دقيقة + استراحة + رياضيات 45 دقيقة، بشريط تقدم ملوّن وعلم مراجعة وآلة حاسبة على الشاشة للرياضيات.</p></div>`}
 function back(fn){return `<button class="btn gray" onclick="${fn}">⬅ عودة</button>`}
-function teachers(){app.innerHTML=back('home()')+`<h2>👩‍🏫 تدريب المعلمين</h2>
+
+/* كلمة مرور قسم المعلمين: محفوظة مجزأة (hash) لا نصًا صريحًا.
+   حماية خفيفة تمنع الدخول العادي فقط، وقابلة للتجاوز بفحص كود الصفحة. */
+const TEACHER_HASH='a9d808c8f38a0d27';
+function pwHash(str){let v=str;for(let n=0;n<1000;n++){let h1=0xdeadbeef^(n%97),h2=0x41c6ce57^(n%97);
+for(let i=0;i<v.length;i++){const c=v.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);
+h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);
+v=(h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}return v}
+function teacherLock(){app.innerHTML=`<div class="lockwrap"><div class="lockcard">
+<div class="lockem">🔒</div><h2>تدريب المعلمين</h2>
+<p>هذا القسم خاص بالمدربين والمعلمين.<br>أدخل كلمة المرور للمتابعة.</p>
+<form onsubmit="return tryTeacherPw(event)">
+<label for="teacherPw">كلمة المرور</label>
+<div class="lockrow"><input id="teacherPw" type="password" autocomplete="current-password" placeholder="••••••••" aria-label="كلمة المرور">
+<button class="btn gray" type="button" onclick="togglePw()" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button></div>
+<div class="lockerr" id="lockErr" role="alert">❌ كلمة المرور غير صحيحة، حاول مرة أخرى.</div>
+<button class="startbtn" type="submit">دخول ▶</button></form>
+<p><button class="btn gray" onclick="home()">⬅ عودة إلى الرئيسية</button></p>
+</div></div>`;const i=document.getElementById('teacherPw');if(i)i.focus()}
+function togglePw(){const i=document.getElementById('teacherPw');if(i){i.type=i.type==='password'?'text':'password';i.focus()}}
+function tryTeacherPw(ev){ev.preventDefault();const i=document.getElementById('teacherPw');
+if(i&&pwHash(i.value)===TEACHER_HASH){state.teacherUnlocked=true;teachers()}
+else{const e=document.getElementById('lockErr');if(e)e.classList.add('on');if(i){i.value='';i.focus()}}
+return false}
+function teachers(){if(!state.teacherUnlocked)return teacherLock();app.innerHTML=back('home()')+`<h2>👩‍🏫 تدريب المعلمين</h2>
 <p>اختر جلسة: فيها <b>جزء المدرب</b> (دليل وافٍ: أهداف، توقيت، خطوات تقديم، أسئلة نقاش، أخطاء شائعة) و<b>جزء المتدرب</b> (تدريب تفاعلي بتصحيح وشرح).</p>
 <div class="grid">${D.sessions.map((s,i)=>`<button class="sess" style="background:${s.color}" onclick="session(${i})"><b>${s.day}</b><h3>${s.title}</h3><p>⏱ ${s.time} · ${s.quiz.length} أسئلة متدرب</p></button>`).join('')}</div>
 <div class="card"><h3>🧩 أنشطة تفاعلية إضافية للمتدرب</h3>
 <button class="btn" onclick="gaps()">تشخيص الفجوات الأربع (12 استجابة)</button>
 <button class="btn alt" onclick="cer()">بناء التبرير العلمي CER</button></div>`}
-function session(i){const s=D.sessions[i];state.sess=i;
+function session(i){if(!state.teacherUnlocked)return teacherLock();const s=D.sessions[i];state.sess=i;
 app.innerHTML=back('teachers()')+`<div class="card" style="border-top:8px solid ${s.color}"><h2>${s.day}: ${s.title}</h2><p>⏱ ${s.time}</p>
 <button class="btn alt" onclick="speak(document.querySelector('h2').textContent)">🔊 استمع لعنوان الجلسة</button>
 <h3>🎯 مخرجات التعلم</h3><ul>${s.outcomes.map(o=>`<li>${o}</li>`).join('')}</ul>
@@ -137,7 +174,7 @@ function nextQ(){const s=state.q;s.answered=false;if(s.i+1<s.items.length){s.i++
 app.innerHTML=`<div class="card" style="text-align:center"><h2>🏁 النتيجة</h2><p style="font-size:30px">${s.score} / ${s.items.length} (${Math.round(100*s.score/s.items.length)}٪)</p>
 <button class="btn" onclick="runQuiz(state.q.items,state.q.title,state.q.backFn)">🔁 إعادة التدريب</button>
 <button class="btn gray" onclick="${s.backFn}">عودة</button></div>`}}
-function gaps(){let items=[];D.gaps.forEach(g=>g.students.forEach(st=>{
+function gaps(){if(!state.teacherUnlocked)return teacherLock();let items=[];D.gaps.forEach(g=>g.students.forEach(st=>{
 items.push({q:`<b>${g.title}</b><br>${g.q}<br><br>استجابة ${st[0]}: «${st[1]}»<br><b>ما نوع الفجوة؟</b>`,
 opts:['فجوة محتوى علمي','فجوة تفكير','خطأ مركب','لا توجد فجوة'],ans:['فجوة محتوى علمي','فجوة تفكير','خطأ مركب'].indexOf(st[2]),
 exp:`${st[2]}. التدخل المناسب: ${st[3]}<br>الإجابة الصحيحة للسؤال: ${g.correct}`})}));
