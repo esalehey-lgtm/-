@@ -2052,6 +2052,49 @@ g9_098:{init:()=>({sel:"الأوكسينات"}),controls:[{k:'sel',label:'اخت
 });
 
 
+/* تسجيل مختبرات الصف الثامن في المحرك الموحد (كانت في LABS_G8 فقط فلا تظهر أدواتها) */
+Object.assign(LABS, LABS_G8);
+/* ضمان أن الأداة المذكورة في تعليمات المختبر موجودة فعلًا وتغيّر النتيجة */
+(function ensureLabTools(){
+  const labels={solarExplore:"🪐 البعد عن الشمس",recycleSort:"♻️ نسبة التدوير",
+    reversibleTest:"🌡️ التسخين والتبريد",dissolveTest:"🥄 التحريك",
+    g7_01:"🌱 نمو النبات",g7_73:"💪 قوة سحب الصندوق",g9_023:"🔥 حرارة الطرف"};
+  const seen={};
+  DATA.forEach(function(L){
+    const def=LABS[L.lab]; if(!def||seen[L.lab])return; seen[L.lab]=1;
+    const hint=L.lab_hint||"";
+    const hasRange=(def.controls||[]).some(function(c){return !c.type||c.type==="range";});
+    const hasButton=!!((def.actions||[]).length||(def.controls||[]).some(function(c){return c.type==="toggle"||c.type==="choice";}));
+    const needRange=/منزلق/.test(hint)&&!hasRange;
+    const needDrag=/(اسحب|السحب على|بالسحب)/.test(hint)&&!def.drag;
+    const needButton=/(اضغط|أزرار|زر )/.test(hint)&&!hasButton;
+    if(needRange||needDrag){
+      const oldInit=def.init,oldDraw=def.draw;
+      def.controls=(def.controls||[]).concat([{k:"__tool",label:labels[L.lab]||"حرّك المنزلق",min:0,max:100,unit:"%"}]);
+      def.init=function(){const st=oldInit();st.__tool=50;return st;};
+      def.draw=function(st){
+        const out=oldDraw(st);const v=Math.round(clamp(st.__tool==null?50:st.__tool,0,100));
+        const gauge='<rect x="120" y="292" width="400" height="12" rx="6" fill="#e2e8f0"/>'
+          +'<rect x="120" y="292" width="'+(v*4)+'" height="12" rx="6" fill="#0284c7"/>'
+          +T(320,288,(labels[L.lab]||"المنزلق")+": "+v+"%",14,"#075985");
+        return {svg:out.svg.replace("</svg>",gauge+"</svg>"),
+          msg:out.msg+" قيمة المنزلق الآن "+v+"٪؛ حرّكه ولاحظ تغيّر المؤشر والنتيجة."};
+      };
+      def.drag={k:"__tool"};
+    }else if(needDrag){
+      const r=(def.controls||[]).find(function(c){return !c.type||c.type==="range";});
+      if(r)def.drag={k:r.k};
+    }
+    if(needButton){
+      const oldInit2=def.init,oldDraw2=def.draw;
+      def.actions=(def.actions||[]).concat([{label:"▶️ جرّب الآن",do:function(st){st.__pressed=!st.__pressed;}}]);
+      def.init=function(){const st=oldInit2();st.__pressed=false;return st;};
+      def.draw=function(st){const out=oldDraw2(st);
+        return {svg:out.svg,msg:out.msg+(st.__pressed?" نفّذت الخطوة، قارن النتيجة قبلها وبعدها.":" اضغط «جرّب الآن» لتنفيذ الخطوة.")};};
+    }
+  });
+})();
+
 /* ---------- الواجهة والتنقل ---------- */
 const GRADE_STYLE=[[5,"🌱","#059669,#16a34a"],[6,"🔬","#0284c7,#2563eb"],[7,"⚗️","#9333ea,#db2777"],[8,"🧪","#d97706,#dc2626"],[9,"🌌","#0f766e,#1d4ed8"]];
 const GRADE_NAMES={5:"الصف الخامس",6:"الصف السادس",7:"الصف السابع",8:"الصف الثامن",9:"الصف التاسع"};
@@ -2112,7 +2155,8 @@ function playClip(key,btn){
   stopAudio();
   curAudio=new Audio(L.audio[key]);curKey=key;
   curAudio.onended=function(){curAudio=null;curKey="";markAudioBtns();};
-  curAudio.play();
+  curAudio.onerror=function(){const L2=DATA[S.lesson];curAudio=null;curKey="";if(L2&&typeof speechSynthesis!=="undefined"){const u=new SpeechSynthesisUtterance(clipText(L2,key));u.lang="ar-SA";u.rate=0.95;speechSynthesis.speak(u);}markAudioBtns();};
+  const _pp=curAudio.play();if(_pp&&_pp.catch)_pp.catch(function(){if(curAudio)curAudio.onerror();});
   markAudioBtns();
 }
 function restartClip(key){
@@ -2123,12 +2167,13 @@ function restartClip(key){
   stopAudio();
   curAudio=new Audio(L.audio[key]);curKey=key;
   curAudio.onended=function(){curAudio=null;curKey="";markAudioBtns();};
-  curAudio.play();
+  curAudio.onerror=function(){const L2=DATA[S.lesson];curAudio=null;curKey="";if(L2&&typeof speechSynthesis!=="undefined"){const u=new SpeechSynthesisUtterance(clipText(L2,key));u.lang="ar-SA";u.rate=0.95;speechSynthesis.speak(u);}markAudioBtns();};
+  const _pp=curAudio.play();if(_pp&&_pp.catch)_pp.catch(function(){if(curAudio)curAudio.onerror();});
   markAudioBtns();
 }
 function stopAudio(){if(curAudio){try{curAudio.pause();}catch(e){}curAudio=null;}if(typeof speechSynthesis!=="undefined"){try{speechSynthesis.cancel();}catch(e){}}curKey="";}
 function viewHome(){
-  let h='<div class="wrap"><p class="note">👋 أهلًا بك في <b>منصة مدرسة الخوير للعلوم</b>! اختر صفك لتبدأ: شرح ملوّن بصور الكتاب، ومختبر افتراضي تجرّب فيه بنفسك، ونشاط ولعبة واختبار قصير واختبارات نهائية في كل صف.</p><div class="grades">';
+  let h='<div class="wrap"><p class="note">👋 أهلًا بك في <b>منصة مدرسة الخوير للعلوم</b>! اختر صفك لتبدأ: شرح ملوّن بصور الكتاب، ومختبر افتراضي تجرّب فيه بنفسك، ونشاط ولعبة واختبار قصير واختبارات نهائية في كل صف.</p><p class="note" style="border-color:#dc2626;background:#fef2f2">⚠️ <b>مهم:</b> فكّ ضغط الحزمة كاملة أولًا في مجلد واحد، ثم افتح المنصة من داخل المجلد. إن فتحتها من داخل الملف المضغوط مباشرة ستظهر رسالة «الملف غير موجود» عند فتح أي صف.</p><p class="note" style="display:none"><div class="grades">';
   GRADE_STYLE.forEach(function(g){
     const n=DATA.filter(function(L){return L.grade===g[0];}).length;
     if(g[0]===GRADE)h+='<button class="grade" style="background:linear-gradient(135deg,'+g[2]+')" onclick="goGrade()"><span class="big">'+g[1]+'</span>'+GRADE_NAMES[g[0]]+'<br><span class="tag">▶ ابدأ الآن: '+n+' درسًا</span></button>';
@@ -2138,7 +2183,7 @@ function viewHome(){
   return h;
 }
 function showSoon(g){}
-function goGrade(){stopAudio();window.location.href=window.__HOME_HREF__||"../index.html";}
+function goGrade(){stopAudio();S.view="grade";render();}
 function goHome(){stopGame();stopAudio();if(HOME_HREF){window.location.href=HOME_HREF;return;}S.view="home";render();}
 function viewGrade(){
   const prog=loadProg();
@@ -2234,7 +2279,7 @@ function panelSharh(L){
 /* ---------- المختبر ---------- */
 function panelLab(L){
   const def=LABS[L.lab];
-  let h='<div class="panel"><h3 style="margin-top:0;font-size:23px">🧪 '+esc(L.lab_title)+'</h3><p style="font-size:17px;line-height:1.9">'+esc(L.lab_hint)+'</p><div class="audirow">'+audioBtn("lab","استمع إلى تعليمات المختبر")+"</div>"+figHTML(L,"lab");
+  let h='<div class="panel"><h3 style="margin-top:0;font-size:23px">🧪 '+esc(L.lab_title)+'</h3><p style="font-size:17px;line-height:1.9">'+esc(L.lab_hint)+'</p><div class="audirow">'+audioBtn("lab","استمع إلى تعليمات المختبر")+"</div>";
   h+='<div class="labstage" id="labStage" onpointerdown="labDrag(event)" onpointermove="labDrag(event)"></div>';
   if(def&&def.controls&&def.controls.length){
     h+='<div class="controls">';
@@ -2260,6 +2305,7 @@ function panelLab(L){
     }).join("")+"</div>";
   }
   h+='<div class="result" id="labResult"></div>';
+  if(L.imgs&&L.imgs.lab)h+=figHTML(L,"lab");
   h+='<div class="btnrow"><button class="btn alt" onclick="setTab(\'act\')">✏️ انتقل إلى النشاط ←</button></div></div>';
   setTimeout(updateLab,0);
   return h;
