@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الابداع للصف السابع – الدراسات الاجتماعية – الفصل الدراسي الثاني</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#e8f6f3,#fdf6ec 55%,#f3eafd);color:#1d2440;min-height:100vh}
+header{background:linear-gradient(90deg,#0b6e5d,#0e9594 45%,#7b4bb7);color:#fff;padding:16px 20px;position:sticky;top:0;z-index:30;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+header h1{margin:0;font-size:clamp(20px,3.4vw,30px)}header .credit{opacity:.95;font-size:15px;margin-top:4px;line-height:1.7}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+.hero{background:#fff;border-radius:24px;padding:26px;text-align:center;box-shadow:0 10px 30px rgba(20,33,61,.1);margin-bottom:22px}
+.hero h2{margin:6px 0;font-size:clamp(24px,4vw,36px);color:#0b6e5d}.hero p{line-height:1.9;font-size:18px;color:#445}
+.badge{display:inline-block;background:#fff3d6;border:2px solid #f0d48a;color:#8a5c00;border-radius:999px;padding:4px 16px;font-weight:900}
+.unit{margin:26px 0 12px;color:#fff;border-radius:16px;padding:12px 18px;font-size:21px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:#fff;border:2px solid #dfe8f2;border-radius:20px;padding:18px;box-shadow:0 6px 20px rgba(20,33,61,.07)}
+.card .icon{font-size:38px}.card h3{margin:8px 0 4px;font-size:20px;line-height:1.6}.card p{color:#5b6b82;font-weight:700;margin:4px 0 12px;line-height:1.8}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:11px 22px;font-weight:900;background:#eef3f9;color:#1d2440}
+button.primary{background:linear-gradient(90deg,#0e9594,#0b6e5d);color:#fff;font-size:17px}
+button.gold{background:linear-gradient(90deg,#f4b41a,#ff8a00);color:#fff}
+button:active{transform:scale(.98)}
+.examscard{display:block;text-decoration:none;background:linear-gradient(90deg,#d64545,#f4b41a);color:#fff;border-radius:24px;padding:24px;margin:28px 0;text-align:center;box-shadow:0 10px 26px rgba(214,69,69,.3)}
+.examscard b{font-size:26px;display:block}.examscard span{font-size:17px;line-height:1.9}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{font-size:17px;padding:12px 20px}
+.tabs button.on{background:#0b6e5d;color:#fff}
+.part{background:#fff;border-radius:22px;padding:20px;margin:18px 0;box-shadow:0 8px 24px rgba(20,33,61,.08);border-top:8px solid #0e9594}
+.part h3{margin:0 0 10px;font-size:22px;color:#0b6e5d}.part p{font-size:18.5px;line-height:2}
+.part img{width:100%;max-height:560px;object-fit:contain;border-radius:16px;border:2px solid #e3ebf5;background:#fff}
+.caption{text-align:center;color:#5b6b82;font-weight:800;margin:8px 0}
+.intro{background:#fff8e6;border:2px dashed #f0d48a;border-radius:18px;padding:16px 20px;font-size:18px;line-height:2}
+.panel{background:#fff;border-radius:22px;padding:22px;box-shadow:0 8px 24px rgba(20,33,61,.08)}
+.panel h3{font-size:22px;color:#7b4bb7;margin-top:0}.panel p{font-size:18px;line-height:2}
+input[type=range]{width:100%;height:36px;accent-color:#0e9594}
+.bigval{font-size:34px;font-weight:900;text-align:center;color:#0b6e5d}
+.feedback{display:none;margin-top:14px;border-radius:14px;padding:14px;font-size:18px;font-weight:800;line-height:1.9;text-align:center}
+.feedback.show{display:block}.feedback.good{background:#dff5e9;color:#0d6b43}.feedback.bad{background:#fdecec;color:#9c1c34}.feedback.info{background:#eef6ff;color:#0b5cad}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chip{background:#f3eafd;border:2.5px solid #c9aef0;border-radius:14px;padding:12px 16px;font-size:17px;font-weight:800;cursor:grab}
+.chip.sel{border-color:#f4b41a;background:#fff8e6}.chip.done{background:#dff5e9;border-color:#14965f;color:#0d6b43;cursor:default}
+.targets{display:grid;gap:10px;margin:14px 0}
+.target{background:#fbfdff;border:2.5px dashed #bcd6f2;border-radius:14px;padding:14px;font-size:17.5px;font-weight:700;line-height:1.8;min-height:56px}
+.target.filled{border-style:solid;border-color:#14965f;background:#dff5e9}
+.seq{display:grid;gap:10px;margin:14px 0}.seq .slot{background:#eef6ff;border-radius:14px;padding:12px 16px;font-size:17.5px;font-weight:700;line-height:1.8}
+.choice{display:block;width:100%;text-align:start;background:#fff;border:2.5px solid #cfdfef;border-radius:14px;padding:14px 16px;font-size:18px;font-weight:700;margin:10px 0;line-height:1.7}
+.choice.sel{border-color:#f4b41a;background:#fff8e6}.choice.correct{border-color:#14965f;background:#dff5e9}.choice.wrong{border-color:#d64545;background:#fdecec}
+.qtext{font-size:21px;font-weight:900;line-height:1.9}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+.progress{font-weight:900;color:#5b6b82;text-align:center}
+.hidden{display:none!important}.stars{color:#f4b41a;font-size:20px}
+footer{text-align:center;color:#5b6b82;line-height:1.9;padding:20px}
+@media(max-width:640px){.part p,.panel p{font-size:17px}}
+</style><style>.sitenav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:12px}.sitenav a{text-decoration:none;font-weight:900;border-radius:999px;padding:10px 20px;background:#fff;color:#14532d;border:2px solid #cfe3d8}</style></head><body>
+<header><h1>🌍 الابداع للصف السابع – الدراسات الاجتماعية</h1>
+<div class="credit">من اعداد الطالب اياد عاطف بالصف السابع مدرسة عاصم بن عمر بن الخطاب محافظة مسقط – الفصل الدراسي الثاني</div></header>
+<nav class="sitenav"><a href="../index.html">🏠 منصة الابداع للصف السابع</a><a href="exams.html">📝 الاختبارات النهائية</a></nav>
+<main>
+<div class="hero"><span class="badge">الفصل الدراسي الثاني فقط</span><h2>🌍 الدراسات الاجتماعية – الصف السابع</h2>
+<p>منصة «الابداع للصف السابع»: دروس مصوّرة من كتاب الوزارة مع تعليق صوتي، ونشاط تفاعلي، ولعبة، واختبار قصير في كل درس.</p>
+<p><b>من اعداد الطالب اياد عاطف بالصف السابع مدرسة عاصم بن عمر بن الخطاب محافظة مسقط</b></p></div>
+<div class="unit" style="background:#0e9594">الوحدة الأولى: المناخ وعمليات تشكيل الأرض</div><div class="grid"><div class="card"><div class="icon">🌦️</div><h3>الطقس والمناخ</h3><p>صفحات الكتاب: 17–26</p><a href="lesson-01.html"><button class="primary">📖 ابدأ الشرح</button></a></div><div class="card"><div class="icon">🇴🇲</div><h3>مناخ سلطنة عُمان</h3><p>صفحات الكتاب: 27–38</p><a href="lesson-02.html"><button class="primary">📖 ابدأ الشرح</button></a></div><div class="card"><div class="icon">🌋</div><h3>تشكيل سطح الأرض: العمليات الداخلية</h3><p>صفحات الكتاب: 39–50</p><a href="lesson-03.html"><button class="primary">📖 ابدأ الشرح</button></a></div><div class="card"><div class="icon">🏜️</div><h3>تشكيل سطح الأرض: العمليات الخارجية</h3><p>صفحات الكتاب: 51–61</p><a href="lesson-04.html"><button class="primary">📖 ابدأ الشرح</button></a></div></div><div class="unit" style="background:#7b4bb7">الوحدة الثانية: عُمان في العصر العباسي الثاني (232–656هـ)</div><div class="grid"><div class="card"><div class="icon">🕌</div><h3>العصر العباسي الثاني</h3><p>صفحات الكتاب: 71–80</p><a href="lesson-05.html"><button class="primary">📖 ابدأ الشرح</button></a></div><div class="card"><div class="icon">⚓</div><h3>علاقة عُمان بالدولة العباسية (العصر العباسي الثاني)</h3><p>صفحات الكتاب: 81–90</p><a href="lesson-06.html"><button class="primary">📖 ابدأ الشرح</button></a></div><div class="card"><div class="icon">🏛️</div><h3>المنجزات الحضارية العُمانية في العصر العباسي الثاني</h3><p>صفحات الكتاب: 91–100</p><a href="lesson-07.html"><button class="primary">📖 ابدأ الشرح</button></a></div></div><div class="unit" style="background:#d64545">الوحدة الثالثة: سلطنة عُمان: نهضة متجددة</div><div class="grid"><div class="card"><div class="icon">🧭</div><h3>النظام الأساسي: بوصلة الوطن</h3><p>صفحات الكتاب: 109–116</p><a href="lesson-08.html"><button class="primary">📖 ابدأ الشرح</button></a></div><div class="card"><div class="icon">🏢</div><h3>الدولة: تنظيمها ومؤسساتها</h3><p>صفحات الكتاب: 117–125</p><a href="lesson-09.html"><button class="primary">📖 ابدأ الشرح</button></a></div></div>
+<a class="examscard" href="exams.html"><b>📝 الاختبارات النهائية</b><span>اختبارات الفصل الدراسي الثاني قيد الاستقبال والإعداد — لا توجد اختبارات دراسات اجتماعية بعد، وستظهر هنا فور اعتمادها.</span></a>
+</main>
+<footer>من اعداد الطالب اياد عاطف بالصف السابع مدرسة عاصم بن عمر بن الخطاب محافظة مسقط<br>الصور والخرائط من كتاب الدراسات الاجتماعية للصف السابع – الفصل الدراسي الثاني – وزارة التربية والتعليم، سلطنة عُمان (الطبعة الأولى 1447هـ – 2025م)، مع ذكر رقم الصفحة عند كل صورة.</footer>
+</body></html>
